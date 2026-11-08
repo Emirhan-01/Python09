@@ -3,19 +3,18 @@ from typing import Optional
 from pydantic import BaseModel, Field, ValidationError
 
 class SpaceStation(BaseModel):
-    station_id: str = Field(..., min_length=3, max_length=10, description="İstasyon Kimliği")
-    name: str = Field(..., min_length=1, max_length=50, description="İstasyon Adı")
-    crew_size: int = Field(..., ge=1, le=20, description="Mürettebat Sayısı")
-    power_level: float = Field(..., ge=0.0, le=100.0, description="Güç Seviyesi (%)")
-    oxygen_level: float = Field(..., ge=0.0, le=100.0, description="Oksijen Seviyesi (%)")
-    last_maintenance: datetime = Field(..., description="Son Bakım Tarihi")
-    is_operational: bool = Field(default=True, description="Çalışma Durumu")
-    notes: Optional[str] = Field(default=None, max_length=200, description="Notlar")
+    station_id: str = Field(min_length=3, max_length=10, description="Station ID")
+    name: str = Field(min_length=1, max_length=50, description="Station Name")
+    crew_size: int = Field(ge=1, le=20, description="Crew Size")
+    power_level: float = Field(ge=0.0, le=100.0, description="Power Level (%)")
+    oxygen_level: float = Field(ge=0.0, le=100.0, description="Oxygen Level (%)")
+    last_maintenance: datetime = Field(description="Last Maintenance Date")
+    is_operational: bool = Field(default=True, description="Operational Status")
+    notes: Optional[str] = Field(default=None, max_length=200, description="Notes")
 
 def main() -> None:
     print("Space Station Data Validation\n")
 
-    # 1. Başarılı (Valid) İstasyon Oluşturma Örneği
     try:
         valid_station = SpaceStation(
             station_id="ISS001",
@@ -24,9 +23,9 @@ def main() -> None:
             power_level=85.5,
             oxygen_level=92.3,
             last_maintenance="2026-11-01T08:30:00",
-            notes="Tüm sistemler normal çalışıyor."
+            notes="All systems normal."
         )
-        
+
         print("Valid station created:")
         print(f"ID: {valid_station.station_id}")
         print(f"Name: {valid_station.name}")
@@ -37,21 +36,22 @@ def main() -> None:
         print(f"Status: {status}\n")
 
     except ValidationError as e:
-        print(f"Beklenmeyen hata: {e}")
+        print(f"Unexpected error: {e}")
 
     print("Expected validation error:")
     try:
         SpaceStation(
             station_id="ISS999",
             name="Overloaded Outpost",
-            crew_size=25,  # Sınır 20, bu yüzden hata verecek!
-            power_level=50.0,
+            crew_size=25,
+            power_level=150.0,
             oxygen_level=50.0,
             last_maintenance=datetime.now()
         )
     except ValidationError as e:
         for error in e.errors():
-            print(error["msg"])
+            field = error["loc"][0]
+            print(f"{field}: {error['msg']}")
 
 if __name__ == "__main__":
     main()
