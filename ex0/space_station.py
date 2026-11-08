@@ -1,5 +1,4 @@
 from datetime import datetime
-from typing import Optional
 
 from pydantic import BaseModel, Field, ValidationError
 
@@ -24,7 +23,7 @@ class SpaceStation(BaseModel):
     is_operational: bool = Field(
         default=True, description="Operational Status"
     )
-    notes: Optional[str] = Field(
+    notes: str | None = Field(
         default=None, max_length=200, description="Notes"
     )
 
