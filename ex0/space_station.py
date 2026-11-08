@@ -40,7 +40,7 @@ def main() -> None:
             crew_size=6,
             power_level=85.5,
             oxygen_level=92.3,
-            last_maintenance="2026-11-01T08:30:00",
+            last_maintenance=datetime(2026, 11, 1, 8, 30, 0),
             notes="All systems normal.",
         )
 
